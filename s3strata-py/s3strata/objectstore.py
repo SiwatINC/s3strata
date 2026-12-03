@@ -1,6 +1,6 @@
 """Low-level S3 operations abstraction"""
 
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
 from urllib.parse import quote
 
 import boto3
@@ -10,6 +10,9 @@ from botocore.exceptions import ClientError
 from .config import S3StrataConfig, S3TierConfig, get_tier_config
 from .key_guard import assert_safe_key_path
 from .types import S3Object, StorageTier
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3.client import S3Client
 
 
 class ObjectStoreService:
@@ -25,7 +28,7 @@ class ObjectStoreService:
         self.hot_client = self._create_client(self.hot_config)
         self.cold_client = self._create_client(self.cold_config)
 
-    def _create_client(self, tier_config: S3TierConfig):
+    def _create_client(self, tier_config: S3TierConfig) -> "S3Client":
         """Create S3 client for a specific tier configuration"""
         protocol = "https" if tier_config.use_ssl else "http"
         port = tier_config.port
@@ -48,7 +51,7 @@ class ObjectStoreService:
             config=Config(signature_version="s3v4"),
         )
 
-    def _get_client(self, tier: StorageTier):
+    def _get_client(self, tier: StorageTier) -> "S3Client":
         """Get client for a specific tier"""
         return self.hot_client if tier == StorageTier.HOT else self.cold_client
 
@@ -171,13 +174,19 @@ class ObjectStoreService:
         continuation_token: Optional[str] = None
 
         while True:
-            params = {"Bucket": config.bucket}
-            if prefix:
-                params["Prefix"] = prefix
-            if continuation_token:
-                params["ContinuationToken"] = continuation_token
-
-            response = client.list_objects_v2(**params)
+            # Prefix / ContinuationToken are omitted entirely when empty, as before.
+            if prefix and continuation_token:
+                response = client.list_objects_v2(
+                    Bucket=config.bucket, Prefix=prefix, ContinuationToken=continuation_token
+                )
+            elif prefix:
+                response = client.list_objects_v2(Bucket=config.bucket, Prefix=prefix)
+            elif continuation_token:
+                response = client.list_objects_v2(
+                    Bucket=config.bucket, ContinuationToken=continuation_token
+                )
+            else:
+                response = client.list_objects_v2(Bucket=config.bucket)
 
             if "Contents" in response:
                 for item in response["Contents"]:

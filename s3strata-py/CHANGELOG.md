@@ -8,6 +8,10 @@
   `public_hot_prefix` / `private_hot_prefix` were unset (operator precedence in
   `get_tier_config`), producing keys like `None/<uuid>-name`. They now default
   to `public` / `private` like the COLD tier.
+- `mypy s3strata` is clean under the py38 target: `Union` instead of `X | Y`,
+  typed `S3Client` (dev dependency `boto3-stubs[s3]`), explicit keyword
+  arguments in `list_objects`. The dev `mypy` is pinned `<1.15` because newer
+  releases no longer accept `python_version = "3.8"`.
 
 ## [1.5.1] - 2026-12-04
 
