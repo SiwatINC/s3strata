@@ -18,5 +18,7 @@ export function normalizeStorageTier(tier: StorageTier | "HOT" | "COLD"): Storag
  * Validate if a value is a valid storage tier
  */
 export function isValidStorageTier(value: unknown): value is StorageTier | "HOT" | "COLD" {
-	return value === "HOT" || value === "COLD" || value === StorageTier.HOT || value === StorageTier.COLD;
+	return (
+		value === "HOT" || value === "COLD" || value === StorageTier.HOT || value === StorageTier.COLD
+	);
 }

@@ -7,6 +7,7 @@ import {
 	getPathPrefix,
 	type S3StrataConfig,
 } from "../config";
+import { assertSafeKeyPath } from "../key-guard";
 import {
 	type AdoptOrphanOptions,
 	type AdoptOrphanResult,
@@ -25,7 +26,6 @@ import {
 import type { PhysicalFile } from "../types/physical-file";
 import type { StorageAdapter } from "../types/storage-adapter";
 import { normalizeStorageTier, StorageTier } from "../types/storage-tier";
-import { assertSafeKeyPath } from "../key-guard";
 import { ObjectStoreService } from "./objectstore";
 
 /**

@@ -18,10 +18,10 @@ export {
 	DEFAULT_VISIBILITY,
 	MAX_FILE_SIZE,
 } from "./constants";
-// Export key validation
-export { assertSafeKeyPath } from "./key-guard";
 // Export examples
 export { PrismaStorageAdapter } from "./examples/prisma-adapter";
+// Export key validation
+export { assertSafeKeyPath } from "./key-guard";
 export { FileManager } from "./services/file-manager";
 
 // Export services
@@ -37,4 +37,4 @@ export type {
 	StorageConfig,
 	UploadOptions,
 } from "./types";
-export { FileVisibility, StorageTier, isValidStorageTier, normalizeStorageTier } from "./types";
+export { FileVisibility, isValidStorageTier, normalizeStorageTier, StorageTier } from "./types";

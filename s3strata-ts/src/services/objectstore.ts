@@ -1,8 +1,8 @@
 import { S3Client } from "bun";
 import type { S3StrataConfig, S3TierConfig } from "../config";
 import { getTierConfig } from "../config";
-import type { S3Object } from "../types/orphan";
 import { assertSafeKeyPath } from "../key-guard";
+import type { S3Object } from "../types/orphan";
 import { StorageTier } from "../types/storage-tier";
 
 /**
@@ -32,7 +32,8 @@ export class ObjectStoreService {
 
 		// Only include port in endpoint if it's non-standard
 		// Standard ports: 80 for http, 443 for https
-		const isStandardPort = (protocol === "http" && port === 80) || (protocol === "https" && port === 443);
+		const isStandardPort =
+			(protocol === "http" && port === 80) || (protocol === "https" && port === 443);
 		const endpoint = isStandardPort
 			? `${protocol}://${tierConfig.endpoint}`
 			: `${protocol}://${tierConfig.endpoint}:${port}`;

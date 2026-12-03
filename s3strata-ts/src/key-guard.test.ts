@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { assertSafeKeyPath } from "./key-guard";
 import { FileManager } from "./services/file-manager";
 import { ObjectStoreService } from "./services/objectstore";
-import { StorageTier } from "./types/storage-tier";
 import type { StorageAdapter } from "./types/storage-adapter";
+import { StorageTier } from "./types/storage-tier";
 
 const PROBE = "../../../public/evil.html";
 
