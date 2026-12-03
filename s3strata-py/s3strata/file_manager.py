@@ -13,6 +13,7 @@ from .config import (
     get_default_visibility,
     get_path_prefix,
 )
+from .key_guard import assert_safe_key_path
 from .objectstore import ObjectStoreService
 from .types import (
     AdoptOrphanOptions,
@@ -55,6 +56,7 @@ class FileManager:
 
     def _build_path(self, tier: StorageTier, visibility: FileVisibility, path_suffix: str) -> str:
         """Build full S3 path from tier, visibility, and custom path"""
+        assert_safe_key_path(path_suffix, "path suffix")
         prefix = get_path_prefix(self.config, tier, visibility)
         return f"{prefix}/{path_suffix}"
 
@@ -74,6 +76,8 @@ class FileManager:
 
         # Generate filename and path
         filename = options.filename or str(uuid.uuid4())
+        if options.filename:
+            assert_safe_key_path(filename, "filename")
         path_suffix = options.path_suffix or f"{uuid.uuid4()}-{filename}"
         full_path = self._build_path(tier, visibility, path_suffix)
 

@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-12-04
+
+### Security
+
+- **Object keys can no longer escape their prefix.** The key was built as
+  `<prefix>/<uuid>-<filename>` from a caller-supplied `filename` / `pathSuffix`
+  without checks. Bun's S3 client resolves `.` and `..` path segments, so
+  `filename: "../../../public/evil.html"` wrote `public/evil.html` (served as
+  `text/html`) in the same bucket, letting a caller overwrite any key.
+  - New `assertSafeKeyPath()` (exported) throws on: empty values, NUL and other
+    control characters, backslashes, a leading `/`, empty segments (`a//b`,
+    trailing `/`) and `.` / `..` segments. The raw value and its percent-decoded
+    form (repeated until stable, so `%252e%252e` is caught) are both checked.
+    Values are never rewritten, so there is no silent collision.
+  - Applied to `filename` and `pathSuffix` in `FileManager.upload()` and to the
+    path suffix in `setVisibility()`, and to every key in `ObjectStoreService`
+    (`upload`, `download`, `delete`, `copy`, `move`, `exists`,
+    `getPresignedUrl`, `getPublicUrl`), so a hostile key already stored in a
+    database cannot be used to delete or read another object either.
+  - Behaviour change: filenames that contained `..`/`.` segments, backslashes,
+    control characters, `//` or a leading/trailing `/` now throw. Names such as
+    `..hidden`, `a..b.pdf`, `100%.pdf` and nested `a/b.png` are unaffected.
+  - Existing objects whose key already holds such a segment cannot be deleted
+    or moved through the library any more; remove them with a bucket tool.
+- Added `bun test` suite (`bun run test`) including the exact probe string.
+
 ## [1.6.0] - 2026-07-05
 
 ### Added

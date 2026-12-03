@@ -8,6 +8,7 @@ from botocore.client import Config
 from botocore.exceptions import ClientError
 
 from .config import S3StrataConfig, S3TierConfig, get_tier_config
+from .key_guard import assert_safe_key_path
 from .types import S3Object, StorageTier
 
 
@@ -57,6 +58,7 @@ class ObjectStoreService:
 
     async def upload(self, tier: StorageTier, path: str, data: bytes) -> None:
         """Upload a file to S3"""
+        assert_safe_key_path(path)
         client = self._get_client(tier)
         config = self._get_config(tier)
 
@@ -68,6 +70,7 @@ class ObjectStoreService:
 
     async def download(self, tier: StorageTier, path: str) -> bytes:
         """Download a file from S3"""
+        assert_safe_key_path(path)
         client = self._get_client(tier)
         config = self._get_config(tier)
 
@@ -81,6 +84,7 @@ class ObjectStoreService:
 
     async def delete(self, tier: StorageTier, path: str) -> None:
         """Delete a file from S3"""
+        assert_safe_key_path(path)
         client = self._get_client(tier)
         config = self._get_config(tier)
 
@@ -94,6 +98,8 @@ class ObjectStoreService:
         dest_path: str,
     ) -> None:
         """Copy a file within or between tiers"""
+        assert_safe_key_path(source_path, "source key")
+        assert_safe_key_path(dest_path, "destination key")
         # Download from source
         data = await self.download(source_tier, source_path)
 
@@ -108,6 +114,9 @@ class ObjectStoreService:
         dest_path: str,
     ) -> None:
         """Move a file within or between tiers"""
+        # Validate both keys before copying, so a bad source cannot leave a copy behind
+        assert_safe_key_path(source_path, "source key")
+        assert_safe_key_path(dest_path, "destination key")
         # Copy to destination
         await self.copy(source_tier, source_path, dest_tier, dest_path)
 
@@ -116,6 +125,7 @@ class ObjectStoreService:
 
     async def exists(self, tier: StorageTier, path: str) -> bool:
         """Check if a file exists"""
+        assert_safe_key_path(path)
         client = self._get_client(tier)
         config = self._get_config(tier)
 
@@ -127,6 +137,7 @@ class ObjectStoreService:
 
     async def get_presigned_url(self, tier: StorageTier, path: str, expires_in: int) -> str:
         """Generate a presigned URL for private file access"""
+        assert_safe_key_path(path)
         client = self._get_client(tier)
         config = self._get_config(tier)
 
@@ -138,6 +149,7 @@ class ObjectStoreService:
 
     def get_public_url(self, tier: StorageTier, path: str) -> str:
         """Generate a public URL"""
+        assert_safe_key_path(path)
         config = self._get_config(tier)
         protocol = "https" if config.use_ssl else "http"
         port = config.port

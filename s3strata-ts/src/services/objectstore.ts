@@ -2,6 +2,7 @@ import { S3Client } from "bun";
 import type { S3StrataConfig, S3TierConfig } from "../config";
 import { getTierConfig } from "../config";
 import type { S3Object } from "../types/orphan";
+import { assertSafeKeyPath } from "../key-guard";
 import { StorageTier } from "../types/storage-tier";
 
 /**
@@ -65,6 +66,7 @@ export class ObjectStoreService {
 	 * Upload a file to S3
 	 */
 	async upload(tier: StorageTier, path: string, data: Buffer | Blob): Promise<void> {
+		assertSafeKeyPath(path);
 		const client = this.getClient(tier);
 		await S3Client.write(path, data, client.credentials);
 	}
@@ -73,6 +75,7 @@ export class ObjectStoreService {
 	 * Download a file from S3
 	 */
 	async download(tier: StorageTier, path: string): Promise<Buffer> {
+		assertSafeKeyPath(path);
 		const client = this.getClient(tier);
 		const file = S3Client.file(path, client.credentials);
 
@@ -87,6 +90,7 @@ export class ObjectStoreService {
 	 * Delete a file from S3
 	 */
 	async delete(tier: StorageTier, path: string): Promise<void> {
+		assertSafeKeyPath(path);
 		const client = this.getClient(tier);
 		await S3Client.unlink(path, client.credentials);
 	}
@@ -100,6 +104,8 @@ export class ObjectStoreService {
 		destTier: StorageTier,
 		destPath: string,
 	): Promise<void> {
+		assertSafeKeyPath(sourcePath, "source key");
+		assertSafeKeyPath(destPath, "destination key");
 		// Download from source
 		const data = await this.download(sourceTier, sourcePath);
 
@@ -116,6 +122,9 @@ export class ObjectStoreService {
 		destTier: StorageTier,
 		destPath: string,
 	): Promise<void> {
+		// Validate both keys before copying, so a bad source cannot leave a copy behind
+		assertSafeKeyPath(sourcePath, "source key");
+		assertSafeKeyPath(destPath, "destination key");
 		// Copy to destination
 		await this.copy(sourceTier, sourcePath, destTier, destPath);
 
@@ -127,6 +136,7 @@ export class ObjectStoreService {
 	 * Check if a file exists
 	 */
 	async exists(tier: StorageTier, path: string): Promise<boolean> {
+		assertSafeKeyPath(path);
 		try {
 			const client = this.getClient(tier);
 			const file = S3Client.file(path, client.credentials);
@@ -140,6 +150,7 @@ export class ObjectStoreService {
 	 * Generate a presigned URL for private file access
 	 */
 	async getPresignedUrl(tier: StorageTier, path: string, expiresIn: number): Promise<string> {
+		assertSafeKeyPath(path);
 		const client = this.getClient(tier);
 		return S3Client.presign(path, {
 			...client.credentials,
@@ -151,6 +162,7 @@ export class ObjectStoreService {
 	 * Generate a public URL
 	 */
 	getPublicUrl(tier: StorageTier, path: string): string {
+		assertSafeKeyPath(path);
 		const client = this.getClient(tier);
 		const protocol = client.useSSL ? "https" : "http";
 		const port = client.port;

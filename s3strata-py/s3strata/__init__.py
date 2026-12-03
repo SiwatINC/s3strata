@@ -13,6 +13,7 @@ from .config import (
     get_tier_config,
 )
 from .file_manager import FileManager
+from .key_guard import UnsafeKeyError, assert_safe_key_path
 from .objectstore import ObjectStoreService
 from .types import (
     AdoptOrphanOptions,
@@ -34,9 +35,12 @@ from .types import (
     UploadOptions,
 )
 
-__version__ = "1.5.0"
+__version__ = "1.5.1"
 
 __all__ = [
+    # Key validation
+    "UnsafeKeyError",
+    "assert_safe_key_path",
     # Config
     "S3StrataAdvancedOptions",
     "S3StrataConfig",

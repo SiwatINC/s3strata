@@ -25,6 +25,7 @@ import {
 import type { PhysicalFile } from "../types/physical-file";
 import type { StorageAdapter } from "../types/storage-adapter";
 import { normalizeStorageTier, StorageTier } from "../types/storage-tier";
+import { assertSafeKeyPath } from "../key-guard";
 import { ObjectStoreService } from "./objectstore";
 
 /**
@@ -58,6 +59,7 @@ export class FileManager {
 	 * Build full S3 path from tier, visibility, and custom path
 	 */
 	private buildPath(tier: StorageTier, visibility: FileVisibility, pathSuffix: string): string {
+		assertSafeKeyPath(pathSuffix, "path suffix");
 		const prefix = getPathPrefix(this.config, tier, visibility);
 		return `${prefix}/${pathSuffix}`;
 	}
@@ -71,6 +73,9 @@ export class FileManager {
 
 		// Generate filename and path
 		const filename = options.filename ?? `${randomUUID()}`;
+		if (options.filename !== undefined) {
+			assertSafeKeyPath(filename, "filename");
+		}
 		const pathSuffix = options.pathSuffix ?? `${randomUUID()}-${filename}`;
 		const fullPath = this.buildPath(tier, visibility, pathSuffix);
 

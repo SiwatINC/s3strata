@@ -7,7 +7,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="s3strata",
-    version="1.5.0",
+    version="1.5.1",
     author="Siwat Sirichai",
     description="Object storage abstraction layer with dual-bucket tiered storage and visibility control for Python",
     long_description=long_description,

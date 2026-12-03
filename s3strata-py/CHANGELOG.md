@@ -1,0 +1,21 @@
+# Changelog
+
+## [1.5.1] - 2026-12-04
+
+### Security
+
+- **Object keys can no longer escape their prefix.** The key was built as
+  `<prefix>/<uuid>-<filename>` from a caller-supplied `filename` / `path_suffix`
+  without checks, so `filename="../../../public/evil.html"` could address a
+  different key than the one built (sibling TypeScript package: confirmed
+  overwrite of `public/evil.html` as `text/html`).
+  - New `assert_safe_key_path()` and `UnsafeKeyError` (a `ValueError`, both
+    exported) reject: empty values, NUL and other control characters,
+    backslashes, a leading `/`, empty segments (`a//b`, trailing `/`) and
+    `.` / `..` segments, checking the raw value and its percent-decoded form
+    (repeated until stable). Values are never rewritten.
+  - Applied to `filename` and `path_suffix` in `FileManager.upload()` and to the
+    path suffix in `set_visibility()`, and to every key in `ObjectStoreService`
+    (`upload`, `download`, `delete`, `copy`, `move`, `exists`,
+    `get_presigned_url`, `get_public_url`).
+- Added `tests/test_key_guard.py` including the exact probe string.

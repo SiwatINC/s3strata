@@ -18,6 +18,8 @@ export {
 	DEFAULT_VISIBILITY,
 	MAX_FILE_SIZE,
 } from "./constants";
+// Export key validation
+export { assertSafeKeyPath } from "./key-guard";
 // Export examples
 export { PrismaStorageAdapter } from "./examples/prisma-adapter";
 export { FileManager } from "./services/file-manager";
