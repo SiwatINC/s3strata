@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Shared-endpoint config: the HOT tier prefixes resolved to `None` when
+  `public_hot_prefix` / `private_hot_prefix` were unset (operator precedence in
+  `get_tier_config`), producing keys like `None/<uuid>-name`. They now default
+  to `public` / `private` like the COLD tier.
+
 ## [1.5.1] - 2026-12-04
 
 ### Security

@@ -80,9 +80,6 @@ def _config() -> S3StrataConfig:
         secret_key="s",
         hot_bucket="hot-bucket",
         cold_bucket="cold-bucket",
-        # explicit: shared-mode hot prefixes have no "private"/"public" default
-        public_hot_prefix="public",
-        private_hot_prefix="private",
     )
 
 
